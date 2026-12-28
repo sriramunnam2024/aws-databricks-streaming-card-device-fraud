@@ -1,0 +1,11 @@
+env                 = "dev"
+aws_region          = "eu-west-2"
+aws_account_id      = "123456789012"
+lake_bucket         = "card-device-fraud-dev-example"
+create_resources    = true
+payment_stream_name = "fraud-dev-payment-authorized"
+signal_stream_name  = "fraud-dev-device-signal"
+db_name             = "fraud"
+db_username         = "fraud_admin"
+loader_cidr         = ""
+kafka_instance_type = "m7i-flex.large"

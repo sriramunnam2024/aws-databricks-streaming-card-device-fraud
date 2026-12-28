@@ -1,0 +1,7 @@
+env                 = "int"
+aws_region          = "eu-west-2"
+aws_account_id      = "000000000000"
+lake_bucket         = "card-device-fraud-int-dummy"
+create_resources    = false
+payment_stream_name = "fraud-int-payment-authorized"
+signal_stream_name  = "fraud-int-device-signal"

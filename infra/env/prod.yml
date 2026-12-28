@@ -1,0 +1,27 @@
+env: prod
+resource_mode: dummy
+aws_region: eu-west-2
+aws_account_id: "000000000000"
+databricks_host: https://dbc-dummy-prod.cloud.databricks.com
+databricks_workspace_id: "0000000000000000"
+catalog: fraud_prod
+schema: card_device
+kafka_bootstrap_servers: kafka-prod-dummy:9094
+payment_topic: fraud.public.payment_authorized
+signal_topic: fraud.public.device_signal
+lake_bucket: card-device-fraud-prod-dummy
+payment_path: s3://card-device-fraud-prod-dummy/prod/source/payment_authorized.jsonl
+signal_path: s3://card-device-fraud-prod-dummy/prod/source/device_signal.jsonl
+bronze_payment_path: s3://card-device-fraud-prod-dummy/prod/bronze/payment_authorized
+bronze_signal_path: s3://card-device-fraud-prod-dummy/prod/bronze/device_signal
+bronze_kafka_path: s3://card-device-fraud-prod-dummy/prod/bronze/delta/kafka_events
+bronze_payment_delta_path: s3://card-device-fraud-prod-dummy/prod/bronze/delta/payment_authorized
+bronze_signal_delta_path: s3://card-device-fraud-prod-dummy/prod/bronze/delta/device_signal
+silver_path: s3://card-device-fraud-prod-dummy/prod/silver/payment_device
+silver_delta_path: s3://card-device-fraud-prod-dummy/prod/silver/delta/payment_device
+gold_path: s3://card-device-fraud-prod-dummy/prod/gold/fraud_scored
+gold_delta_path: s3://card-device-fraud-prod-dummy/prod/gold/delta/fraud_scored
+checkpoint_path: s3://card-device-fraud-prod-dummy/prod/checkpoints
+payment_stream_name: fraud-prod-payment-authorized
+signal_stream_name: fraud-prod-device-signal
+notes: Placeholder values only. No prod bucket, workspace, or stream has been created.

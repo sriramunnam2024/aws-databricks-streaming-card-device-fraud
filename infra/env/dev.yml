@@ -1,0 +1,27 @@
+env: dev
+resource_mode: real
+aws_region: eu-west-2
+aws_account_id: "123456789012"
+databricks_host: https://dbc-xxxxxxxx-xxxx.cloud.databricks.com
+databricks_workspace_id: "0000000000000000"
+catalog: fraud_dev
+schema: card_device
+kafka_bootstrap_servers: kafka-dev-example:9094
+payment_topic: fraud.public.payment_authorized
+signal_topic: fraud.public.device_signal
+lake_bucket: card-device-fraud-dev-example
+payment_path: s3://card-device-fraud-dev-example/dev/source/payment_authorized.jsonl
+signal_path: s3://card-device-fraud-dev-example/dev/source/device_signal.jsonl
+bronze_payment_path: s3://card-device-fraud-dev-example/dev/bronze/payment_authorized
+bronze_signal_path: s3://card-device-fraud-dev-example/dev/bronze/device_signal
+bronze_kafka_path: s3://card-device-fraud-dev-example/dev/bronze/delta/kafka_events
+bronze_payment_delta_path: s3://card-device-fraud-dev-example/dev/bronze/delta/payment_authorized
+bronze_signal_delta_path: s3://card-device-fraud-dev-example/dev/bronze/delta/device_signal
+silver_path: s3://card-device-fraud-dev-example/dev/silver/payment_device
+silver_delta_path: s3://card-device-fraud-dev-example/dev/silver/delta/payment_device
+gold_path: s3://card-device-fraud-dev-example/dev/gold/fraud_scored
+gold_delta_path: s3://card-device-fraud-dev-example/dev/gold/delta/fraud_scored
+checkpoint_path: s3://card-device-fraud-dev-example/dev/checkpoints
+payment_stream_name: fraud-dev-payment-authorized
+signal_stream_name: fraud-dev-device-signal
+notes: Generic committed template. Put real dev values in infra/env/dev.local.yml, which is gitignored.

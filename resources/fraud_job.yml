@@ -1,0 +1,87 @@
+resources:
+  jobs:
+    card_device_fraud_streaming:
+      name: card-device-fraud-${var.env}-streaming
+      parameters:
+        - name: env
+          default: ${var.env}
+        - name: resource_mode
+          default: ${var.resource_mode}
+        - name: kafka_bootstrap_servers
+          default: ${var.kafka_bootstrap_servers}
+        - name: payment_topic
+          default: ${var.payment_topic}
+        - name: signal_topic
+          default: ${var.signal_topic}
+        - name: bronze_kafka_path
+          default: ${var.bronze_kafka_path}
+        - name: bronze_payment_path
+          default: ${var.bronze_payment_delta_path}
+        - name: bronze_signal_path
+          default: ${var.bronze_signal_delta_path}
+        - name: silver_path
+          default: ${var.silver_delta_path}
+        - name: gold_path
+          default: ${var.gold_delta_path}
+        - name: checkpoint_path
+          default: ${var.checkpoint_path}
+        - name: catalog
+          default: ${var.catalog}
+        - name: schema
+          default: ${var.schema}
+      tasks:
+        - task_key: bronze
+          notebook_task:
+            notebook_path: ../notebooks/Bronze.py
+            base_parameters:
+              env: "{{job.parameters.env}}"
+              resource_mode: "{{job.parameters.resource_mode}}"
+              kafka_bootstrap_servers: "{{job.parameters.kafka_bootstrap_servers}}"
+              payment_topic: "{{job.parameters.payment_topic}}"
+              signal_topic: "{{job.parameters.signal_topic}}"
+              bronze_kafka_path: "{{job.parameters.bronze_kafka_path}}"
+              bronze_payment_path: "{{job.parameters.bronze_payment_path}}"
+              bronze_signal_path: "{{job.parameters.bronze_signal_path}}"
+              checkpoint_path: "{{job.parameters.checkpoint_path}}"
+        - task_key: silver
+          depends_on:
+            - task_key: bronze
+          notebook_task:
+            notebook_path: ../notebooks/Silver.py
+            base_parameters:
+              env: "{{job.parameters.env}}"
+              resource_mode: "{{job.parameters.resource_mode}}"
+              bronze_payment_path: "{{job.parameters.bronze_payment_path}}"
+              bronze_signal_path: "{{job.parameters.bronze_signal_path}}"
+              silver_path: "{{job.parameters.silver_path}}"
+        - task_key: gold
+          depends_on:
+            - task_key: silver
+          notebook_task:
+            notebook_path: ../notebooks/Gold.py
+            base_parameters:
+              env: "{{job.parameters.env}}"
+              resource_mode: "{{job.parameters.resource_mode}}"
+              silver_path: "{{job.parameters.silver_path}}"
+              gold_path: "{{job.parameters.gold_path}}"
+        - task_key: evaluate
+          depends_on:
+            - task_key: gold
+          notebook_task:
+            notebook_path: ../notebooks/Evaluate.py
+            base_parameters:
+              env: "{{job.parameters.env}}"
+              resource_mode: "{{job.parameters.resource_mode}}"
+              gold_path: "{{job.parameters.gold_path}}"
+              catalog: "{{job.parameters.catalog}}"
+              schema: "{{job.parameters.schema}}"
+
+    card_device_fraud_pipeline_continuous:
+      name: card-device-fraud-${var.env}-pipeline-continuous
+      continuous:
+        pause_status: PAUSED
+      tasks:
+        - task_key: run_pipeline
+          pipeline_task:
+            pipeline_id: ${resources.pipelines.card_device_fraud_pipeline.id}
+            full_refresh: false

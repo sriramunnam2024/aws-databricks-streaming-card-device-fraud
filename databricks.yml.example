@@ -1,0 +1,174 @@
+bundle:
+  name: card-device-fraud
+
+include:
+  - resources/*.yml
+
+sync:
+  exclude:
+    - .venv
+    - lake
+    - output
+    - tools
+    - .databricks
+
+variables:
+  env:
+    description: Deployment environment name
+    default: dev
+  resource_mode:
+    description: real when the environment resources exist, dummy when they are placeholders
+    default: real
+  aws_region:
+    description: AWS region for lake and stream resources
+    default: eu-west-2
+  aws_account_id:
+    description: AWS account that owns the environment resources
+    default: "123456789012"
+  catalog:
+    description: Unity Catalog catalog for this environment
+    default: fraud_dev
+  schema:
+    description: Unity Catalog schema for this environment
+    default: card_device
+  kafka_bootstrap_servers:
+    description: Kafka bootstrap servers reachable from Databricks
+    default: kafka-dev-example:9094
+  payment_topic:
+    description: Debezium Kafka topic for payment authorizations
+    default: fraud.public.payment_authorized
+  signal_topic:
+    description: Debezium Kafka topic for device signals
+    default: fraud.public.device_signal
+  lake_bucket:
+    description: S3 bucket for bronze, silver, and gold data
+    default: card-device-fraud-dev-example
+  payment_path:
+    description: Payment authorization source path
+    default: s3://card-device-fraud-dev-example/dev/source/payment_authorized.jsonl
+  signal_path:
+    description: Device signal source path
+    default: s3://card-device-fraud-dev-example/dev/source/device_signal.jsonl
+  bronze_payment_path:
+    description: Bronze payment landing path
+    default: s3://card-device-fraud-dev-example/dev/bronze/payment_authorized
+  bronze_signal_path:
+    description: Bronze device-signal landing path
+    default: s3://card-device-fraud-dev-example/dev/bronze/device_signal
+  bronze_kafka_path:
+    description: Raw Kafka CDC Delta path
+    default: s3://card-device-fraud-dev-example/dev/bronze/delta/kafka_events
+  bronze_payment_delta_path:
+    description: Parsed bronze payment Delta path
+    default: s3://card-device-fraud-dev-example/dev/bronze/delta/payment_authorized
+  bronze_signal_delta_path:
+    description: Parsed bronze device-signal Delta path
+    default: s3://card-device-fraud-dev-example/dev/bronze/delta/device_signal
+  silver_path:
+    description: Silver joined payment-device path
+    default: s3://card-device-fraud-dev-example/dev/silver/payment_device
+  silver_delta_path:
+    description: Silver joined Delta path
+    default: s3://card-device-fraud-dev-example/dev/silver/delta/payment_device
+  gold_path:
+    description: Gold scored fraud path
+    default: s3://card-device-fraud-dev-example/dev/gold/fraud_scored
+  gold_delta_path:
+    description: Gold scored Delta path
+    default: s3://card-device-fraud-dev-example/dev/gold/delta/fraud_scored
+  checkpoint_path:
+    description: Structured Streaming checkpoint root
+    default: s3://card-device-fraud-dev-example/dev/checkpoints
+  payment_stream_name:
+    description: Live payment stream name
+    default: fraud-dev-payment-authorized
+  signal_stream_name:
+    description: Live device stream name
+    default: fraud-dev-device-signal
+
+targets:
+  dev:
+    default: true
+    mode: development
+    workspace:
+      host: https://dbc-xxxxxxxx-xxxx.cloud.databricks.com
+      profile: your-profile
+    variables:
+      env: dev
+      resource_mode: real
+      catalog: fraud_dev
+      schema: card_device
+      kafka_bootstrap_servers: kafka-dev-example:9094
+      payment_topic: fraud.public.payment_authorized
+      signal_topic: fraud.public.device_signal
+      lake_bucket: card-device-fraud-dev-example
+      payment_path: s3://card-device-fraud-dev-example/dev/source/payment_authorized.jsonl
+      signal_path: s3://card-device-fraud-dev-example/dev/source/device_signal.jsonl
+      bronze_payment_path: s3://card-device-fraud-dev-example/dev/bronze/payment_authorized
+      bronze_signal_path: s3://card-device-fraud-dev-example/dev/bronze/device_signal
+      bronze_kafka_path: s3://card-device-fraud-dev-example/dev/bronze/delta/kafka_events
+      bronze_payment_delta_path: s3://card-device-fraud-dev-example/dev/bronze/delta/payment_authorized
+      bronze_signal_delta_path: s3://card-device-fraud-dev-example/dev/bronze/delta/device_signal
+      silver_path: s3://card-device-fraud-dev-example/dev/silver/payment_device
+      silver_delta_path: s3://card-device-fraud-dev-example/dev/silver/delta/payment_device
+      gold_path: s3://card-device-fraud-dev-example/dev/gold/fraud_scored
+      gold_delta_path: s3://card-device-fraud-dev-example/dev/gold/delta/fraud_scored
+      checkpoint_path: s3://card-device-fraud-dev-example/dev/checkpoints
+      payment_stream_name: fraud-dev-payment-authorized
+      signal_stream_name: fraud-dev-device-signal
+
+  int:
+    mode: production
+    workspace:
+      host: https://dbc-dummy-int.cloud.databricks.com
+    variables:
+      env: int
+      resource_mode: dummy
+      catalog: fraud_int
+      schema: card_device
+      kafka_bootstrap_servers: kafka-int-dummy:9094
+      payment_topic: fraud.public.payment_authorized
+      signal_topic: fraud.public.device_signal
+      lake_bucket: card-device-fraud-int-dummy
+      payment_path: s3://card-device-fraud-int-dummy/int/source/payment_authorized.jsonl
+      signal_path: s3://card-device-fraud-int-dummy/int/source/device_signal.jsonl
+      bronze_payment_path: s3://card-device-fraud-int-dummy/int/bronze/payment_authorized
+      bronze_signal_path: s3://card-device-fraud-int-dummy/int/bronze/device_signal
+      bronze_kafka_path: s3://card-device-fraud-int-dummy/int/bronze/delta/kafka_events
+      bronze_payment_delta_path: s3://card-device-fraud-int-dummy/int/bronze/delta/payment_authorized
+      bronze_signal_delta_path: s3://card-device-fraud-int-dummy/int/bronze/delta/device_signal
+      silver_path: s3://card-device-fraud-int-dummy/int/silver/payment_device
+      silver_delta_path: s3://card-device-fraud-int-dummy/int/silver/delta/payment_device
+      gold_path: s3://card-device-fraud-int-dummy/int/gold/fraud_scored
+      gold_delta_path: s3://card-device-fraud-int-dummy/int/gold/delta/fraud_scored
+      checkpoint_path: s3://card-device-fraud-int-dummy/int/checkpoints
+      payment_stream_name: fraud-int-payment-authorized
+      signal_stream_name: fraud-int-device-signal
+
+  prod:
+    mode: production
+    workspace:
+      host: https://dbc-dummy-prod.cloud.databricks.com
+    variables:
+      env: prod
+      resource_mode: dummy
+      catalog: fraud_prod
+      schema: card_device
+      kafka_bootstrap_servers: kafka-prod-dummy:9094
+      payment_topic: fraud.public.payment_authorized
+      signal_topic: fraud.public.device_signal
+      lake_bucket: card-device-fraud-prod-dummy
+      payment_path: s3://card-device-fraud-prod-dummy/prod/source/payment_authorized.jsonl
+      signal_path: s3://card-device-fraud-prod-dummy/prod/source/device_signal.jsonl
+      bronze_payment_path: s3://card-device-fraud-prod-dummy/prod/bronze/payment_authorized
+      bronze_signal_path: s3://card-device-fraud-prod-dummy/prod/bronze/device_signal
+      bronze_kafka_path: s3://card-device-fraud-prod-dummy/prod/bronze/delta/kafka_events
+      bronze_payment_delta_path: s3://card-device-fraud-prod-dummy/prod/bronze/delta/payment_authorized
+      bronze_signal_delta_path: s3://card-device-fraud-prod-dummy/prod/bronze/delta/device_signal
+      silver_path: s3://card-device-fraud-prod-dummy/prod/silver/payment_device
+      silver_delta_path: s3://card-device-fraud-prod-dummy/prod/silver/delta/payment_device
+      gold_path: s3://card-device-fraud-prod-dummy/prod/gold/fraud_scored
+      gold_delta_path: s3://card-device-fraud-prod-dummy/prod/gold/delta/fraud_scored
+      checkpoint_path: s3://card-device-fraud-prod-dummy/prod/checkpoints
+      payment_stream_name: fraud-prod-payment-authorized
+      signal_stream_name: fraud-prod-device-signal
