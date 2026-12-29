@@ -27,6 +27,8 @@ The frozen source contract is in `docs/data_contract.md`.
 10. Silver join on `payment_id`, keep late signals and blank merchant country
 11. Gold rule score from joined fields
 12. Evaluate `fraud_rule_hit` against `is_fraud_label`
+13. Train a downstream ML model on the joined fields
+14. Score gold rows with `fraud_ml_probability` and compare with the rule
 
 Amazon MSK, Kinesis, and Aurora are blocked on the current free AWS account plan. The `dev` database and stream bus run together on one EC2 host.
 
@@ -54,3 +56,5 @@ DABS passes those values into the streaming job and the Lakeflow pipeline. Dummy
 ## Job
 
 Databricks Structured Streaming reads both streams, joins on `payment_id`, keeps late device signals, and scores each payment. `is_fraud_label` is the evaluation label. The decision comes from the joined fields.
+
+The ML job is downstream of gold. It trains on `is_fraud_label`, writes a model under the environment `model_path`, and scores each payment with `fraud_ml_probability`. The rule score stays the contract decision.

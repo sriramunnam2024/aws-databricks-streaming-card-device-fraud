@@ -26,6 +26,7 @@ TABLES = [
     f"{catalog}.{schema}.bronze_device_signal",
     f"{catalog}.{schema}.silver_payment_device",
     f"{catalog}.{schema}.gold_fraud_scored",
+    f"{catalog}.{schema}.gold_fraud_ml_scored",
 ]
 
 rows = []

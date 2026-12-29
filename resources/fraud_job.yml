@@ -76,6 +76,52 @@ resources:
               catalog: "{{job.parameters.catalog}}"
               schema: "{{job.parameters.schema}}"
 
+    card_device_fraud_ml:
+      name: card-device-fraud-${var.env}-ml
+      parameters:
+        - name: env
+          default: ${var.env}
+        - name: resource_mode
+          default: ${var.resource_mode}
+        - name: catalog
+          default: ${var.catalog}
+        - name: schema
+          default: ${var.schema}
+        - name: silver_path
+          default: ${var.silver_delta_path}
+        - name: gold_path
+          default: ${var.gold_delta_path}
+        - name: model_path
+          default: ${var.model_path}
+        - name: ml_score_path
+          default: ${var.ml_score_delta_path}
+      tasks:
+        - task_key: train
+          notebook_task:
+            notebook_path: ../notebooks/TrainFraudModel.py
+            base_parameters:
+              env: "{{job.parameters.env}}"
+              resource_mode: "{{job.parameters.resource_mode}}"
+              catalog: "{{job.parameters.catalog}}"
+              schema: "{{job.parameters.schema}}"
+              silver_path: "{{job.parameters.silver_path}}"
+              gold_path: "{{job.parameters.gold_path}}"
+              model_path: "{{job.parameters.model_path}}"
+        - task_key: score
+          depends_on:
+            - task_key: train
+          notebook_task:
+            notebook_path: ../notebooks/ScoreFraudML.py
+            base_parameters:
+              env: "{{job.parameters.env}}"
+              resource_mode: "{{job.parameters.resource_mode}}"
+              catalog: "{{job.parameters.catalog}}"
+              schema: "{{job.parameters.schema}}"
+              silver_path: "{{job.parameters.silver_path}}"
+              gold_path: "{{job.parameters.gold_path}}"
+              model_path: "{{job.parameters.model_path}}"
+              ml_score_path: "{{job.parameters.ml_score_path}}"
+
     card_device_fraud_pipeline_continuous:
       name: card-device-fraud-${var.env}-pipeline-continuous
       continuous:

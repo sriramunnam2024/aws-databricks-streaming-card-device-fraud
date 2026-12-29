@@ -21,6 +21,8 @@ silver_path: s3://card-device-fraud-prod-dummy/prod/silver/payment_device
 silver_delta_path: s3://card-device-fraud-prod-dummy/prod/silver/delta/payment_device
 gold_path: s3://card-device-fraud-prod-dummy/prod/gold/fraud_scored
 gold_delta_path: s3://card-device-fraud-prod-dummy/prod/gold/delta/fraud_scored
+model_path: s3://card-device-fraud-prod-dummy/prod/models/fraud_ml
+ml_score_delta_path: s3://card-device-fraud-prod-dummy/prod/gold/delta/fraud_ml_scored
 checkpoint_path: s3://card-device-fraud-prod-dummy/prod/checkpoints
 payment_stream_name: fraud-prod-payment-authorized
 signal_stream_name: fraud-prod-device-signal
